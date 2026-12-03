@@ -197,7 +197,7 @@ dialog ul{padding-left:20px;margin:8px 0 14px}
 <section id="secFotos">
   <h2>Fotos da desova <small id="fCount">0 de 5 obrigatórias</small></h2>
   <div class="meter" id="meter"><i style="width:0"></i></div>
-  <p class="hint" style="margin:8px 0 12px;color:var(--mute)">Mínimo de 5 fotos: porta aberta, carga no container, desova em andamento, container vazio e lacre. Data e hora ficam gravadas em cada foto.</p>
+  <p class="hint" style="margin:8px 0 12px;color:var(--mute)">Mínimo de 5 e máximo de 20 fotos: porta aberta, carga no container, desova em andamento, container vazio e lacre. Data e hora ficam gravadas em cada foto.</p>
   <div class="addf">
     <label class="btn p" for="cam">Tirar foto</label><input id="cam" type="file" accept="image/*" capture="environment">
     <label class="btn" for="gal">Escolher da galeria</label><input id="gal" type="file" accept="image/*" multiple>
@@ -303,7 +303,7 @@ function isoOk(c){
 {
 const $=id=>document.getElementById(id);
 const LOGO=document.querySelector('.logo img').src;
-const MIN_FOTOS=5, MAX_FOTOS=30;
+const MIN_FOTOS=5, MAX_FOTOS=20;
 const SERV=[['hVazio','Handling cntr vazio'],['hCheio','Handling cntr cheio'],['dManual','Desova manual'],['dMec','Desova mecânica'],['dEsp','Desova especial'],['hExtra','Horário extraordinário'],['cBau','Carregamento caminhão baú'],['cBauMec','Carreg. caminhão baú mecânica carga solta'],['palet','Paletizada']];
 const FIELDS=['doc','os','cliente','cntr','dim','tipo','navio','bl','lacreAg','pb','tara','pcc','mgw','opQ','opN','ajQ','ajN','hIni','hFim','vMan','vFis','extras','caibro','madeirite','outrosMat','lTr','lEx','lOu','lOut2','placa','mot','rg','cpf','cnh','obs','dt','nome'];
 let itens=[], fotos=[], sigDirty=false;
@@ -402,7 +402,7 @@ function renderFotos(){
   for(let i=n;i<MIN_FOTOS;i++)h+=`<div class="slot">Foto ${i+1}<br>obrigatória</div>`;
   $('fotos').innerHTML=h;
   const ok=n>=MIN_FOTOS;
-  $('fCount').textContent=ok?`${n} fotos — mínimo atingido`:`${n} de ${MIN_FOTOS} obrigatórias`;
+  $('fCount').textContent=ok?n>=MAX_FOTOS?`${n} fotos — limite de ${MAX_FOTOS} atingido`:`${n} de ${MAX_FOTOS} fotos — mínimo atingido`:`${n} de ${MIN_FOTOS} obrigatórias`;
   $('meter').className='meter'+(ok?' ok':'');$('meter').firstChild.style.width=Math.min(100,n/MIN_FOTOS*100)+'%';
   $('bTit').textContent=`${n}/${MIN_FOTOS} fotos`;
   $('bSub').textContent=ok?'Fotos ok — pode gerar o PDF':`Faltam ${MIN_FOTOS-n} foto(s) obrigatória(s)`;
