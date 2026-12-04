@@ -533,21 +533,6 @@ function buildPDF(){
 
 let mailKey=null;
 function blobB64(b){return new Promise((r,j)=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]||'');f.onerror=j;f.readAsDataURL(b)})}
-async function enviarEmail(blob,nome){
-  const el=()=>$('mailSt');const set=(t,c)=>{const e=el();if(e){e.textContent=t;e.style.color=c||''}};
-  if(!ONLINE_WORKER){set('');return}
-  const key=nome+'|'+blob.size;if(mailKey===key){set('Cópia já enviada por e-mail.','var(--ok)');return}
-  set('Enviando cópia por e-mail…');
-  const a=$('vMan').value.trim(),b=$('vFis').value.trim();let dv='';if(a!==''&&b!==''){const d=+b-+a;dv=d===0?'Confere':(d>0?`Sobra de ${d} vol.`:`Falta de ${-d} vol.`)}
-  const fields={container:$('cntr').value,cliente:$('cliente').value,os:$('os').value,navio:$('navio').value,lacre:$('lacreAg').value,manifestado:a,constatado:b,divergencia:dv,fotos:String(fotos.length),conferente:$('nome').value,data:fmtDT($('dt').value)};
-  try{
-    const pdf=await blobB64(blob);
-    const res=await fetch(WORKER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doc:'desova',filename:nome,pdf,fields})});
-    const out=await res.json().catch(()=>({}));
-    if(!res.ok||!out.ok)throw 0;
-    mailKey=key;set('Cópia do PDF enviada por e-mail.','var(--ok)');
-  }catch(e){set('Não foi possível enviar a cópia por e-mail. Gere o PDF de novo para tentar.','var(--red)')}
-}
 async function entregar(blob,nome){
   const file=new File([blob],nome,{type:'application/pdf'});
   const acts=[];
@@ -558,8 +543,7 @@ async function entregar(blob,nome){
     const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
   },acts.length?'':'p']);
   acts.push(['Fechar',null,'']);
-  msg('PDF pronto',`<p><strong>${esc(nome)}</strong><br>${fotos.length} fotos · ${(blob.size/1048576).toFixed(1)} MB</p><p id="mailSt" style="font-weight:600;margin:0 0 12px"></p>`,acts);
-  enviarEmail(blob,nome);
+  msg('PDF pronto',`<p><strong>${esc(nome)}</strong><br>${fotos.length} fotos · ${(blob.size/1048576).toFixed(1)} MB</p>`,acts);
 }
 
 $('gerar').onclick=async()=>{
