@@ -379,7 +379,7 @@ async function addFiles(list){
     if(fotos.length>=MAX_FOTOS){msg('Limite de fotos',`<p>O máximo é ${MAX_FOTOS} fotos por boletim.</p>`);break}
     try{
       const im=await loadImg(f);
-      const M=1600,s=Math.min(1,M/Math.max(im.width,im.height));
+      const M=FOTO_MAX,s=Math.min(1,M/Math.max(im.width,im.height));
       const w=Math.round(im.width*s),h=Math.round(im.height*s);
       const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');
       x.drawImage(im,0,0,w,h);
@@ -388,7 +388,7 @@ async function addFiles(list){
       const txt=`Estrela · Desova · ${ts}`;const tw=x.measureText(txt).width;
       x.fillStyle='rgba(0,0,0,.6)';x.fillRect(w-tw-fs*1.2,h-fs*1.9,tw+fs*1.2,fs*1.9);
       x.fillStyle='#ffe600';x.fillText(txt,w-tw-fs*.6,h-fs*.6);
-      const data=c.toDataURL('image/jpeg',.72);
+      const data=c.toDataURL('image/jpeg',FOTO_Q);
       const ft={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),data,ts,w,h};
       fotos.push(ft);await dbDo('readwrite',st=>st.put(ft));
     }catch(e){msg('Foto não carregada','<p>Não foi possível ler essa imagem. Tente tirar de novo.</p>')}
@@ -451,6 +451,10 @@ function validar(){
 }
 
 /* PDF */
+const FOTO_MAX=1024,FOTO_Q=.6,FOTO_BYTES=200000;
+async function encolher(o,M,q){const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=o.data});const s=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return{data:c.toDataURL('image/jpeg',q),w:c.width,h:c.height}}
+async function prepPDF(){for(const f of fotos){if(Math.max(f.w,f.h)>FOTO_MAX||f.data.length>FOTO_BYTES){try{Object.assign(f,await encolher(f,FOTO_MAX,FOTO_Q));await dbDo('readwrite',st=>st.put(f))}catch(e){}}}
+  if(ordemImg&&ordemImg.data.length>450000){try{ordemImg=await encolher(ordemImg,1600,.7)}catch(e){}}}
 function buildPDF(){
   const{jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'mm',format:'a4'});
   const v=k=>($(k).value||'').trim(),L=10,W=190;let y=10;
@@ -552,7 +556,7 @@ $('gerar').onclick=async()=>{
   if(!window.jspdf){msg('Sem conexão','<p>O gerador de PDF não carregou. Verifique a internet e recarregue a página — os dados e fotos ficam salvos no aparelho.</p>');return}
   const c=$('cntr').value;
   const go=async()=>{$('busy').textContent='Gerando PDF…';$('busy').classList.add('on');await new Promise(r=>setTimeout(r,60));
-    try{const pdf=buildPDF();const d=$('dt').value.replace(/[-:]/g,'').replace('T','-');const blob=pdf.output('blob');$('busy').classList.remove('on');await entregar(blob,`Desova_${c}_${d}.pdf`)}
+    try{await prepPDF();const pdf=buildPDF();const d=$('dt').value.replace(/[-:]/g,'').replace('T','-');const blob=pdf.output('blob');$('busy').classList.remove('on');await entregar(blob,`Desova_${c}_${d}.pdf`)}
     catch(e){$('busy').classList.remove('on');msg('Erro ao gerar PDF','<p>Tente novamente. Se persistir, remova e adicione de novo a última foto.</p>')}};
   if(cntrOk(c)===false)confirmDlg('Dígito do container não confere',`<p>${esc(c)} não passa na verificação ISO. Confira o número na porta do container.</p>`,'Gerar mesmo assim',go);
   else go();
