@@ -536,7 +536,7 @@ function blobB64(b){return new Promise((r,j)=>{const f=new FileReader();f.onload
 async function entregar(blob,nome){
   const file=new File([blob],nome,{type:'application/pdf'});
   const acts=[];
-  if(navigator.canShare&&navigator.canShare({files:[file]}))acts.push(['Enviar pelo WhatsApp / compartilhar',async()=>{try{await navigator.share({files:[file],title:nome,text:`Boletim de Desunitização — CNTR ${$('cntr').value}`})}catch(e){}},'p']);
+  if(navigator.canShare&&navigator.canShare({files:[file]}))acts.push(['Enviar pelo WhatsApp / compartilhar',async()=>{try{await navigator.share({files:[file]})}catch(e){if(!(e&&e.name==='AbortError'))msg('Não foi possível compartilhar','<p>O aparelho recusou o compartilhamento. Use “Baixar PDF” e envie o arquivo pelo WhatsApp.</p>')}},'p']);
   acts.push(['Baixar PDF',async()=>{
     let dl=null;try{if(window.claude&&window.claude.use)dl=await window.claude.use('downloads')}catch(e){}
     if(dl){try{await dl.save({filename:nome,data:blob});return}catch(e){}}
